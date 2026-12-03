@@ -1,4 +1,4 @@
-name: GitKit v1 installers
+name: GitKit installers
 on:
   push:
     branches: [main]
@@ -70,11 +70,11 @@ jobs:
         run: mkdir -p android/app/src/main/assets && cp bookmarklet.js android/app/src/main/assets/bookmarklet.js
       - name: Build sideloadable debug APK
         run: gradle --no-daemon -p android assembleDebug
-      - run: cp android/app/build/outputs/apk/debug/app-debug.apk GitKit-v1-android-debug.apk
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk GitKit-android-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: android
-          path: GitKit-v1-android-debug.apk
+          path: GitKit-android-debug.apk
           if-no-files-found: error
   publish:
     needs: [desktop, android]
@@ -89,7 +89,7 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-      - name: Publish v1 release
+      - name: Publish versioned release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -104,8 +104,10 @@ jobs:
           test -n "$(find packages -name '*.rpm' -print -quit)"
           test -n "$(find packages -name '*.apk' -print -quit)"
           (cd packages && sha256sum -- * > SHA256SUMS.txt)
-          if gh release view v1 >/dev/null 2>&1; then
-            gh release upload v1 packages/* --clobber
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="GitKit.$VERSION"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" packages/* --clobber
           else
-            gh release create v1 packages/* --target "$GITHUB_SHA" --title "GitKit v1" --notes-file RELEASE.md
+            gh release create "$TAG" packages/* --target "$GITHUB_SHA" --title "$TAG" --notes-file RELEASE.md
           fi
