@@ -1,6 +1,6 @@
 {
   "name": "gitkit",
-  "version": "1.0.0",
+  "version": "1.2.2",
   "private": true,
   "description": "GitKit custom GitHub workspace",
   "main": "desktop/main.cjs",
@@ -42,6 +42,12 @@
       ],
       "category": "Development"
     },
-    "publish": null
-  }
+    "publish": null,
+    "artifactName": "GitKit-${version}-${os}-${arch}.${ext}"
+  },
+  "author": {
+    "name": "GitKit maintainers",
+    "email": "364478358+r3light@users.noreply.github.com"
+  },
+  "homepage": "https://r3light.github.io/GitKit/"
 }
