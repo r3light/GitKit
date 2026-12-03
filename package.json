@@ -1,16 +1,47 @@
 {
   "name": "gitkit",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "type": "module",
+  "description": "GitKit custom GitHub workspace",
+  "main": "desktop/main.cjs",
   "scripts": {
-    "start": "node server.js"
+    "start": "electron .",
+    "package": "electron-builder --publish never"
   },
-  "engines": {
-    "node": ">=20"
+  "devDependencies": {
+    "electron": "^33.4.0",
+    "electron-builder": "^25.1.8"
   },
-  "dependencies": {
-    "express": "^4.21.2",
-    "express-session": "^1.18.1"
+  "build": {
+    "appId": "dev.gitkit.app",
+    "productName": "GitKit",
+    "asar": true,
+    "files": [
+      "desktop/**/*",
+      "bookmarklet.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "category": "Development"
+    },
+    "publish": null
   }
 }
