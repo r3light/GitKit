@@ -1,0 +1,106 @@
+name: GitKit v1 installers
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'bookmarklet.js'
+      - 'desktop/**'
+      - 'android/**'
+      - 'package.json'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gitkit-v1
+  cancel-in-progress: false
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-latest, id: windows, command: '--win nsis --x64', glob: '*.exe'}
+          - {runner: macos-latest, id: macos, command: '--mac dmg --arm64 --x64', glob: '*.dmg'}
+          - {runner: ubuntu-latest, id: linux, command: '--linux AppImage deb rpm --x64', glob: '*'}
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Linux packaging dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm
+      - name: Install packages
+        run: npm install --no-audit --no-fund
+      - name: Build desktop packages
+        run: npm run package -- ${{ matrix.command }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.id }}
+          path: dist/${{ matrix.glob }}
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0'
+      - name: Copy GitKit injection script
+        run: mkdir -p android/app/src/main/assets && cp bookmarklet.js android/app/src/main/assets/bookmarklet.js
+      - name: Build sideloadable debug APK
+        run: gradle --no-daemon -p android assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk GitKit-v1-android-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: GitKit-v1-android-debug.apk
+          if-no-files-found: error
+  publish:
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          merge-multiple: true
+      - name: Publish v1 release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          find packages -maxdepth 1 -type f -print
+          test -n "$(find packages -name '*.exe' -print -quit)"
+          test -n "$(find packages -name '*.dmg' -print -quit)"
+          test -n "$(find packages -name '*.AppImage' -print -quit)"
+          test -n "$(find packages -name '*.deb' -print -quit)"
+          test -n "$(find packages -name '*.rpm' -print -quit)"
+          test -n "$(find packages -name '*.apk' -print -quit)"
+          (cd packages && sha256sum -- * > SHA256SUMS.txt)
+          if gh release view v1 >/dev/null 2>&1; then
+            gh release upload v1 packages/* --clobber
+          else
+            gh release create v1 packages/* --target "$GITHUB_SHA" --title "GitKit v1" --notes-file RELEASE.md
+          fi
