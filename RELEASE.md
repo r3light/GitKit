@@ -1,3 +1,3 @@
-# GitKit.1.5.0
+# GitKit.1.5.1
 
-Monochrome rounded customization studio, liquid glass, 500 generated theme entries including Custom, 500 CSS interface modifiers (25 targets × 20 effects), searchable tabs, local settings and source history links. GitHub profile history is not available. Desktop installers unsigned; Android debug APK. Live UI compatibility not yet verified.
+Fix release packaging by dropping the failing RPM target. Linux AppImage and DEB remain supported. Add a permanent bookmarklet loader that fetches current source from raw.githubusercontent.com; GitHub CSP may block evaluation. Desktop unsigned, Android debug signed.
