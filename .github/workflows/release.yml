@@ -7,6 +7,7 @@ on:
       - 'desktop/**'
       - 'android/**'
       - 'package.json'
+      - 'RELEASE.md'
       - '.github/workflows/release.yml'
   workflow_dispatch:
 permissions:
@@ -21,8 +22,8 @@ jobs:
       matrix:
         include:
           - {runner: windows-latest, id: windows, command: '--win nsis --x64', glob: '*.exe'}
-          - {runner: macos-latest, id: macos, command: '--mac dmg --arm64 --x64', glob: '*.dmg'}
-          - {runner: ubuntu-latest, id: linux, command: '--linux AppImage deb rpm --x64', glob: '*.AppImage'}
+          - {runner: macos-15, id: macos, command: '--mac dmg --arm64 --x64', glob: '*.dmg'}
+          - {runner: ubuntu-latest, id: linux, command: '--linux AppImage deb --x64', glob: '*.AppImage'}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
@@ -31,9 +32,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Linux packaging dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y rpm
       - name: Install packages
         run: npm install --no-audit --no-fund
       - name: Build desktop packages
@@ -101,7 +99,6 @@ jobs:
           test -n "$(find packages -name '*.dmg' -print -quit)"
           test -n "$(find packages -name '*.AppImage' -print -quit)"
           test -n "$(find packages -name '*.deb' -print -quit)"
-          test -n "$(find packages -name '*.rpm' -print -quit)"
           test -n "$(find packages -name '*.apk' -print -quit)"
           (cd packages && sha256sum -- * > SHA256SUMS.txt)
           VERSION=$(node -p "require('./package.json').version")
