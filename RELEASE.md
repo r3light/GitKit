@@ -1,3 +1,3 @@
-# GitKit.1.5.2
+# GitKit.1.5.3
 
-Draggable settings panel with saved position, remembered tab, navigation resilience, quick actions, and 600 CSS modifiers. Full reloads still require bookmarklet activation. Native wrappers automatically inject on page load. Live compatibility unverified.
+800 CSS modifiers, additional theme controls and a helper to locate visible public GitHub profile statuses. Live presence remains unknown. No presence API, server or background tracking. Browser compatibility unverified.
