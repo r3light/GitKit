@@ -1,6 +1,6 @@
 {
   "name": "gitkit",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "GitKit custom GitHub workspace",
   "main": "desktop/main.cjs",
@@ -37,8 +37,7 @@
     "linux": {
       "target": [
         "AppImage",
-        "deb",
-        "rpm"
+        "deb"
       ],
       "category": "Development"
     },
