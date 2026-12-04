@@ -1,6 +1,6 @@
 {
   "name": "gitkit",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "description": "GitKit custom GitHub workspace",
   "main": "desktop/main.cjs",
